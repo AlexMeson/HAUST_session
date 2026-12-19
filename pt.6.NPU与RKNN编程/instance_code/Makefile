@@ -2,7 +2,7 @@ BUILD_DIR = Build
 BIN = bin
 LIBC_TYPE ?= uclibc
 
-CROSS_COMPILER ?= /home/meson/luckfox/arm-rockchip830-linux-uclibcgnueabihf/bin/arm-rockchip830-linux-uclibcgnueabihf-
+CROSS_COMPILER = arm-rockchip830-linux-uclibcgnueabihf-
 CC  = $(CROSS_COMPILER)gcc
 CXX = $(CROSS_COMPILER)g++
 
@@ -85,6 +85,7 @@ copy:
 
 install: $(BIN)
 	@mkdir -p install/bin install/model
+	cp ./*.jpg install/bin/
 	cp $(BIN) install/bin/
 	cp model/*.rknn install/model/
 
@@ -98,3 +99,4 @@ test:
 	@echo $(CXX_OBJS)
 
 -include $(DEPS)
+

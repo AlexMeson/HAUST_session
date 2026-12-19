@@ -66,7 +66,6 @@ int init_retinaface_model(const char *model_path, rknn_app_context_t *app_ctx)
         printf("rknn_init fail! ret = %d\n", ret);
         return -1;
     }
-
     
     rknn_input_output_num io_num;   // 用于存储输入输出数量（Tensor）
 

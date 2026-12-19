@@ -66,7 +66,7 @@ int main(int argc, char** argv)
         return -1;
     }
     // 确认输出文件名
-    const char* output_path = (4 == argc) ? argv[3] : "output.jpg";
+    const char *output_path = (4 == argc) ? argv[3] : "output.jpg";
 
     // 执行人脸检测
     return run_face_detection(argv[1], argv[2], output_path);
@@ -126,11 +126,15 @@ static void draw_face_results(cv::Mat& image,
 
         const cv::Rect face_rect(left, top, right - left, bottom - top);
         const cv::Scalar face_color(0, 255, 0);
+
+        // 在图像中绘制矩形框
         cv::rectangle(image, face_rect, face_color, 2);
 
         char label[32] = {0};
         snprintf(label, sizeof(label), "face %.2f", result.prop);
         const int32_t text_y = (face_rect.y > 16) ? (face_rect.y - 5) : (face_rect.y + 16);
+
+        // 在图像中绘制文本
         cv::putText(image,
                     label,
                     cv::Point(face_rect.x, text_y),
@@ -147,6 +151,8 @@ static int32_t run_face_detection(const char* model_path,
                                   const char* input_path,
                                   const char* output_path)
 {
+    /* 1. 获取原始图像数据 */
+    // cv::Mat 是 Opencv 中用来存储图像的容器
     cv::Mat source_image = cv::imread(input_path, cv::IMREAD_COLOR);    // 按彩色3通道读取
     if(source_image.empty())    // 检查图像是否为空
     {
@@ -154,7 +160,8 @@ static int32_t run_face_detection(const char* model_path,
         return -1;
     }
 
-    /// 创建并初始化 rknn 上下文对象
+
+    /* 2. 创建并初始化 rknn 上下文对象 */
     rknn_app_context_t app_ctx;
     memset(&app_ctx, 0x00, sizeof(app_ctx));
     // 初始化人脸检测模型
@@ -164,13 +171,14 @@ static int32_t run_face_detection(const char* model_path,
         return -1;
     }
 
-    /// 输入数据预处理
+    /* 3. 输入数据预处理 */
     int32_t pad_x = 0;  // 左侧补边像素数
     int32_t pad_y = 0;  // 顶部补边像素数
     const float scale = prepare_input_image(source_image, app_ctx, pad_x, pad_y);
 
 
-    /// 运行 NPU 推理检测，得到推理结果
+    /* 4. 运行 NPU 推理检测，得到推理结果 */
+    /* 5. 对于推理结果进行后处理 */
     object_detect_result_list results;
     memset(&results, 0, sizeof(results));
     if(0 != inference_retinaface_model(&app_ctx, &results))
@@ -180,7 +188,7 @@ static int32_t run_face_detection(const char* model_path,
         return -1;
     }
 
-    /// 将处理完毕的数据 以框标记形式绘制在图像中
+    /* 6. 将处理完毕的数据 以框标记形式绘制在图像中 */
     cv::Mat output_image = source_image.clone();
     draw_face_results(output_image, results, scale, pad_x, pad_y);
 
@@ -195,7 +203,7 @@ static int32_t run_face_detection(const char* model_path,
     printf("detected faces: %d\n", results.count);
     printf("saved: %s\n", output_path);
 
-    /// 释放 rknn 资源
+    /* 7. 释放 rknn 资源 */
     release_retinaface_model(&app_ctx);
     return 0;
 }
